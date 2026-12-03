@@ -35,6 +35,9 @@ message ChallengeResponse {
   common.Location location = 13;
   google.protobuf.Timestamp created_at = 14;
   google.protobuf.Timestamp signed_at = 15;
+  // Proof for Reject: only the caller of this Get receives it. It is keyed with
+  // the challenge secret, so it cannot be derived from the challenge fields.
+  bytes reject_token = 16;
 }
 
 message SignRequest {
@@ -49,6 +52,10 @@ message SignRequest {
   bytes user_handle = 8;
   common.Location location = 9;
   string device_id = 10;
+  // Reject only: the reject_token from the most recent Get response. It proves
+  // the caller opened the challenge; the challenge ID alone is readable from
+  // any (even expired) challenge token.
+  bytes reject_token = 11;
 }
 
 message SignResponse {

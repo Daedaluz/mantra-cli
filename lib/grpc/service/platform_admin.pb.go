@@ -36,8 +36,14 @@ type CreateDomainRequest struct {
 	RequireDeviceBinding bool                   `protobuf:"varint,7,opt,name=require_device_binding,json=requireDeviceBinding,proto3" json:"require_device_binding,omitempty"`
 	TokenMaxAge          int32                  `protobuf:"varint,8,opt,name=token_max_age,json=tokenMaxAge,proto3" json:"token_max_age,omitempty"`
 	DefaultKeyProfile    string                 `protobuf:"bytes,9,opt,name=default_key_profile,json=defaultKeyProfile,proto3" json:"default_key_profile,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Refuse signatures from authenticators flagged as possibly cloned
+	// (signature counter did not increase). Defaults to true when unset.
+	RejectClonedKeys *bool `protobuf:"varint,10,opt,name=reject_cloned_keys,json=rejectClonedKeys,proto3,oneof" json:"reject_cloned_keys,omitempty"`
+	// Only register authenticators that pass strict FIDO Metadata Service
+	// verification. Defaults to false when unset.
+	RequireMdsVerified *bool `protobuf:"varint,11,opt,name=require_mds_verified,json=requireMdsVerified,proto3,oneof" json:"require_mds_verified,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreateDomainRequest) Reset() {
@@ -131,6 +137,20 @@ func (x *CreateDomainRequest) GetDefaultKeyProfile() string {
 		return x.DefaultKeyProfile
 	}
 	return ""
+}
+
+func (x *CreateDomainRequest) GetRejectClonedKeys() bool {
+	if x != nil && x.RejectClonedKeys != nil {
+		return *x.RejectClonedKeys
+	}
+	return false
+}
+
+func (x *CreateDomainRequest) GetRequireMdsVerified() bool {
+	if x != nil && x.RequireMdsVerified != nil {
+		return *x.RequireMdsVerified
+	}
+	return false
 }
 
 type CreateDomainResponse struct {
@@ -241,6 +261,8 @@ type Domain struct {
 	RequireDeviceBinding bool                   `protobuf:"varint,8,opt,name=require_device_binding,json=requireDeviceBinding,proto3" json:"require_device_binding,omitempty"`
 	TokenMaxAge          int32                  `protobuf:"varint,9,opt,name=token_max_age,json=tokenMaxAge,proto3" json:"token_max_age,omitempty"`
 	DefaultKeyProfile    string                 `protobuf:"bytes,10,opt,name=default_key_profile,json=defaultKeyProfile,proto3" json:"default_key_profile,omitempty"`
+	RejectClonedKeys     bool                   `protobuf:"varint,11,opt,name=reject_cloned_keys,json=rejectClonedKeys,proto3" json:"reject_cloned_keys,omitempty"`
+	RequireMdsVerified   bool                   `protobuf:"varint,12,opt,name=require_mds_verified,json=requireMdsVerified,proto3" json:"require_mds_verified,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -343,6 +365,20 @@ func (x *Domain) GetDefaultKeyProfile() string {
 		return x.DefaultKeyProfile
 	}
 	return ""
+}
+
+func (x *Domain) GetRejectClonedKeys() bool {
+	if x != nil {
+		return x.RejectClonedKeys
+	}
+	return false
+}
+
+func (x *Domain) GetRequireMdsVerified() bool {
+	if x != nil {
+		return x.RequireMdsVerified
+	}
+	return false
 }
 
 type ListDomainsRequest struct {
@@ -489,8 +525,12 @@ type UpdateDomainRequest struct {
 	RequireDeviceBinding bool                   `protobuf:"varint,7,opt,name=require_device_binding,json=requireDeviceBinding,proto3" json:"require_device_binding,omitempty"`
 	TokenMaxAge          int32                  `protobuf:"varint,8,opt,name=token_max_age,json=tokenMaxAge,proto3" json:"token_max_age,omitempty"`
 	DefaultKeyProfile    string                 `protobuf:"bytes,9,opt,name=default_key_profile,json=defaultKeyProfile,proto3" json:"default_key_profile,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Unset keeps the current value.
+	RejectClonedKeys *bool `protobuf:"varint,10,opt,name=reject_cloned_keys,json=rejectClonedKeys,proto3,oneof" json:"reject_cloned_keys,omitempty"`
+	// Unset keeps the current value.
+	RequireMdsVerified *bool `protobuf:"varint,11,opt,name=require_mds_verified,json=requireMdsVerified,proto3,oneof" json:"require_mds_verified,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *UpdateDomainRequest) Reset() {
@@ -584,6 +624,20 @@ func (x *UpdateDomainRequest) GetDefaultKeyProfile() string {
 		return x.DefaultKeyProfile
 	}
 	return ""
+}
+
+func (x *UpdateDomainRequest) GetRejectClonedKeys() bool {
+	if x != nil && x.RejectClonedKeys != nil {
+		return *x.RejectClonedKeys
+	}
+	return false
+}
+
+func (x *UpdateDomainRequest) GetRequireMdsVerified() bool {
+	if x != nil && x.RequireMdsVerified != nil {
+		return *x.RequireMdsVerified
+	}
+	return false
 }
 
 type ListAdminClientsRequest struct {
@@ -994,8 +1048,11 @@ type AuditEntry struct {
 	ChallengeLocation *common.Location        `protobuf:"bytes,16,opt,name=challenge_location,json=challengeLocation,proto3" json:"challenge_location,omitempty"`
 	LocationRequired  bool                    `protobuf:"varint,17,opt,name=location_required,json=locationRequired,proto3" json:"location_required,omitempty"`
 	DistanceMeters    *wrapperspb.DoubleValue `protobuf:"bytes,18,opt,name=distance_meters,json=distanceMeters,proto3" json:"distance_meters,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The signing key was flagged as possibly cloned when this challenge was
+	// signed (only possible when the domain does not reject cloned keys).
+	CloneWarning  bool `protobuf:"varint,19,opt,name=clone_warning,json=cloneWarning,proto3" json:"clone_warning,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuditEntry) Reset() {
@@ -1154,6 +1211,13 @@ func (x *AuditEntry) GetDistanceMeters() *wrapperspb.DoubleValue {
 	return nil
 }
 
+func (x *AuditEntry) GetCloneWarning() bool {
+	if x != nil {
+		return x.CloneWarning
+	}
+	return false
+}
+
 type AuditUserResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Entries       []*AuditEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
@@ -1202,7 +1266,7 @@ var File_service_platform_admin_proto protoreflect.FileDescriptor
 
 const file_service_platform_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x1cservice/platform_admin.proto\x12\x13se.mantra.api.admin\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x13common/common.proto\"\xd7\x02\n" +
+	"\x1cservice/platform_admin.proto\x12\x13se.mantra.api.admin\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x13common/common.proto\"\xf1\x03\n" +
 	"\x13CreateDomainRequest\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1214,12 +1278,17 @@ const file_service_platform_admin_proto_rawDesc = "" +
 	"\tsign_path\x18\x06 \x01(\tR\bsignPath\x124\n" +
 	"\x16require_device_binding\x18\a \x01(\bR\x14requireDeviceBinding\x12\"\n" +
 	"\rtoken_max_age\x18\b \x01(\x05R\vtokenMaxAge\x12.\n" +
-	"\x13default_key_profile\x18\t \x01(\tR\x11defaultKeyProfile\"K\n" +
+	"\x13default_key_profile\x18\t \x01(\tR\x11defaultKeyProfile\x121\n" +
+	"\x12reject_cloned_keys\x18\n" +
+	" \x01(\bH\x00R\x10rejectClonedKeys\x88\x01\x01\x125\n" +
+	"\x14require_mds_verified\x18\v \x01(\bH\x01R\x12requireMdsVerified\x88\x01\x01B\x15\n" +
+	"\x13_reject_cloned_keysB\x17\n" +
+	"\x15_require_mds_verified\"K\n" +
 	"\x14CreateDomainResponse\x12\x1b\n" +
 	"\tclient_id\x18\x05 \x01(\tR\bclientId\x12\x16\n" +
 	"\x06secret\x18\x06 \x01(\tR\x06secret\"-\n" +
 	"\x13DeleteDomainRequest\x12\x16\n" +
-	"\x06domain\x18\x01 \x01(\tR\x06domain\"\x85\x03\n" +
+	"\x06domain\x18\x01 \x01(\tR\x06domain\"\xe5\x03\n" +
 	"\x06Domain\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1234,13 +1303,15 @@ const file_service_platform_admin_proto_rawDesc = "" +
 	"\x16require_device_binding\x18\b \x01(\bR\x14requireDeviceBinding\x12\"\n" +
 	"\rtoken_max_age\x18\t \x01(\x05R\vtokenMaxAge\x12.\n" +
 	"\x13default_key_profile\x18\n" +
-	" \x01(\tR\x11defaultKeyProfile\".\n" +
+	" \x01(\tR\x11defaultKeyProfile\x12,\n" +
+	"\x12reject_cloned_keys\x18\v \x01(\bR\x10rejectClonedKeys\x120\n" +
+	"\x14require_mds_verified\x18\f \x01(\bR\x12requireMdsVerified\".\n" +
 	"\x12ListDomainsRequest\x12\x18\n" +
 	"\adomains\x18\x01 \x03(\tR\adomains\"L\n" +
 	"\x13ListDomainsResponse\x125\n" +
 	"\adomains\x18\x01 \x03(\v2\x1b.se.mantra.api.admin.DomainR\adomains\"*\n" +
 	"\x10GetDomainRequest\x12\x16\n" +
-	"\x06domain\x18\x01 \x01(\tR\x06domain\"\xd7\x02\n" +
+	"\x06domain\x18\x01 \x01(\tR\x06domain\"\xf1\x03\n" +
 	"\x13UpdateDomainRequest\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1252,7 +1323,12 @@ const file_service_platform_admin_proto_rawDesc = "" +
 	"\tsign_path\x18\x06 \x01(\tR\bsignPath\x124\n" +
 	"\x16require_device_binding\x18\a \x01(\bR\x14requireDeviceBinding\x12\"\n" +
 	"\rtoken_max_age\x18\b \x01(\x05R\vtokenMaxAge\x12.\n" +
-	"\x13default_key_profile\x18\t \x01(\tR\x11defaultKeyProfile\"1\n" +
+	"\x13default_key_profile\x18\t \x01(\tR\x11defaultKeyProfile\x121\n" +
+	"\x12reject_cloned_keys\x18\n" +
+	" \x01(\bH\x00R\x10rejectClonedKeys\x88\x01\x01\x125\n" +
+	"\x14require_mds_verified\x18\v \x01(\bH\x01R\x12requireMdsVerified\x88\x01\x01B\x15\n" +
+	"\x13_reject_cloned_keysB\x17\n" +
+	"\x15_require_mds_verified\"1\n" +
 	"\x17ListAdminClientsRequest\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\"V\n" +
 	"\x18ListAdminClientsResponse\x12:\n" +
@@ -1276,7 +1352,7 @@ const file_service_platform_admin_proto_rawDesc = "" +
 	"\x0fAuditClientInfo\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05admin\x18\x03 \x01(\bR\x05admin\"\x9a\a\n" +
+	"\x05admin\x18\x03 \x01(\bR\x05admin\"\xbf\a\n" +
 	"\n" +
 	"AuditEntry\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12\x14\n" +
@@ -1299,7 +1375,8 @@ const file_service_platform_admin_proto_rawDesc = "" +
 	"expires_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12M\n" +
 	"\x12challenge_location\x18\x10 \x01(\v2\x1e.se.mantra.api.common.LocationR\x11challengeLocation\x12+\n" +
 	"\x11location_required\x18\x11 \x01(\bR\x10locationRequired\x12E\n" +
-	"\x0fdistance_meters\x18\x12 \x01(\v2\x1c.google.protobuf.DoubleValueR\x0edistanceMeters\"N\n" +
+	"\x0fdistance_meters\x18\x12 \x01(\v2\x1c.google.protobuf.DoubleValueR\x0edistanceMeters\x12#\n" +
+	"\rclone_warning\x18\x13 \x01(\bR\fcloneWarning\"N\n" +
 	"\x11AuditUserResponse\x129\n" +
 	"\aentries\x18\x01 \x03(\v2\x1f.se.mantra.api.admin.AuditEntryR\aentries2\x83\x06\n" +
 	"\x14PlatformAdminService\x12c\n" +
@@ -1395,6 +1472,8 @@ func file_service_platform_admin_proto_init() {
 	if File_service_platform_admin_proto != nil {
 		return
 	}
+	file_service_platform_admin_proto_msgTypes[0].OneofWrappers = []any{}
+	file_service_platform_admin_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

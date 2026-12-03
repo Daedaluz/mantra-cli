@@ -144,9 +144,12 @@ type ChallengeResponse struct {
 	ExpiresAt          *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Location where the signature request was initiated.
 	// Frontend can use this to warn user about potential malicious activity.
-	Location      *common.Location       `protobuf:"bytes,13,opt,name=location,proto3" json:"location,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	SignedAt      *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=signed_at,json=signedAt,proto3" json:"signed_at,omitempty"`
+	Location  *common.Location       `protobuf:"bytes,13,opt,name=location,proto3" json:"location,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	SignedAt  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=signed_at,json=signedAt,proto3" json:"signed_at,omitempty"`
+	// Proof for Reject: only the caller of this Get receives it. It is keyed with
+	// the challenge secret, so it cannot be derived from the challenge fields.
+	RejectToken   []byte `protobuf:"bytes,16,opt,name=reject_token,json=rejectToken,proto3" json:"reject_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -286,6 +289,13 @@ func (x *ChallengeResponse) GetSignedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ChallengeResponse) GetRejectToken() []byte {
+	if x != nil {
+		return x.RejectToken
+	}
+	return nil
+}
+
 type SignRequest struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	ChallengeId             string                 `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
@@ -298,8 +308,12 @@ type SignRequest struct {
 	UserHandle              []byte                 `protobuf:"bytes,8,opt,name=user_handle,json=userHandle,proto3" json:"user_handle,omitempty"`
 	Location                *common.Location       `protobuf:"bytes,9,opt,name=location,proto3" json:"location,omitempty"`
 	DeviceId                string                 `protobuf:"bytes,10,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Reject only: the reject_token from the most recent Get response. It proves
+	// the caller opened the challenge; the challenge ID alone is readable from
+	// any (even expired) challenge token.
+	RejectToken   []byte `protobuf:"bytes,11,opt,name=reject_token,json=rejectToken,proto3" json:"reject_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignRequest) Reset() {
@@ -402,6 +416,13 @@ func (x *SignRequest) GetDeviceId() string {
 	return ""
 }
 
+func (x *SignRequest) GetRejectToken() []byte {
+	if x != nil {
+		return x.RejectToken
+	}
+	return nil
+}
+
 type SignResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
@@ -458,7 +479,7 @@ const file_public_auth_proto_rawDesc = "" +
 	"transports\"H\n" +
 	"\x13GetChallengeRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1b\n" +
-	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"\x8b\x05\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\"\xae\x05\n" +
 	"\x11ChallengeResponse\x128\n" +
 	"\x06client\x18\x01 \x01(\v2 .se.mantra.api.common.ClientMetaR\x06client\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
@@ -477,7 +498,8 @@ const file_public_auth_proto_rawDesc = "" +
 	"\blocation\x18\r \x01(\v2\x1e.se.mantra.api.common.LocationR\blocation\x129\n" +
 	"\n" +
 	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x127\n" +
-	"\tsigned_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bsignedAt\"\x82\x03\n" +
+	"\tsigned_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\bsignedAt\x12!\n" +
+	"\freject_token\x18\x10 \x01(\fR\vrejectToken\"\xa5\x03\n" +
 	"\vSignRequest\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x129\n" +
 	"\x18authenticator_attachment\x18\x02 \x01(\tR\x17authenticatorAttachment\x12\x0e\n" +
@@ -490,7 +512,8 @@ const file_public_auth_proto_rawDesc = "" +
 	"userHandle\x12:\n" +
 	"\blocation\x18\t \x01(\v2\x1e.se.mantra.api.common.LocationR\blocation\x12\x1b\n" +
 	"\tdevice_id\x18\n" +
-	" \x01(\tR\bdeviceId\"+\n" +
+	" \x01(\tR\bdeviceId\x12!\n" +
+	"\freject_token\x18\v \x01(\fR\vrejectToken\"+\n" +
 	"\fSignResponse\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId2\x88\x02\n" +
 	"\vAuthService\x12Y\n" +
