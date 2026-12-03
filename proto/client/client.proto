@@ -52,6 +52,9 @@ message CollectResponse {
   bool backed_up = 17;
   bool mds_verified = 18;
   string device_id = 15;
+  // The signing key was flagged as possibly cloned (its signature counter did
+  // not increase). Only possible when the domain does not reject cloned keys.
+  bool clone_warning = 19;
 }
 
 service ClientService {

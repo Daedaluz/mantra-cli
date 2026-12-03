@@ -13,6 +13,9 @@ message ChallengeResponse {
   google.protobuf.Timestamp expires_at = 4;
   // If location is set, frontend should request location from user-agent and include it with the signature.
   Location location = 5;
+  // Static registration link for this challenge (registration challenges only).
+  // Uses the domain's configured registration_path. Safe to embed directly in emails.
+  string static_link = 6;
 }
 
 enum Status {

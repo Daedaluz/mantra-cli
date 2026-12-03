@@ -1458,8 +1458,14 @@ type UpdateDomainDetailsRequest struct {
 	RequireDeviceBinding bool                   `protobuf:"varint,6,opt,name=require_device_binding,json=requireDeviceBinding,proto3" json:"require_device_binding,omitempty"`
 	TokenMaxAge          int32                  `protobuf:"varint,7,opt,name=token_max_age,json=tokenMaxAge,proto3" json:"token_max_age,omitempty"`
 	DefaultKeyProfile    string                 `protobuf:"bytes,8,opt,name=default_key_profile,json=defaultKeyProfile,proto3" json:"default_key_profile,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Refuse signatures from authenticators flagged as possibly cloned.
+	// Unset keeps the current value.
+	RejectClonedKeys *bool `protobuf:"varint,9,opt,name=reject_cloned_keys,json=rejectClonedKeys,proto3,oneof" json:"reject_cloned_keys,omitempty"`
+	// Only register authenticators that pass strict FIDO Metadata Service
+	// verification. Unset keeps the current value.
+	RequireMdsVerified *bool `protobuf:"varint,10,opt,name=require_mds_verified,json=requireMdsVerified,proto3,oneof" json:"require_mds_verified,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *UpdateDomainDetailsRequest) Reset() {
@@ -1548,6 +1554,20 @@ func (x *UpdateDomainDetailsRequest) GetDefaultKeyProfile() string {
 	return ""
 }
 
+func (x *UpdateDomainDetailsRequest) GetRejectClonedKeys() bool {
+	if x != nil && x.RejectClonedKeys != nil {
+		return *x.RejectClonedKeys
+	}
+	return false
+}
+
+func (x *UpdateDomainDetailsRequest) GetRequireMdsVerified() bool {
+	if x != nil && x.RequireMdsVerified != nil {
+		return *x.RequireMdsVerified
+	}
+	return false
+}
+
 type DomainDetails struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	Domain               string                 `protobuf:"bytes,1,opt,name=domain,proto3" json:"domain,omitempty"`
@@ -1560,6 +1580,8 @@ type DomainDetails struct {
 	RequireDeviceBinding bool                   `protobuf:"varint,8,opt,name=require_device_binding,json=requireDeviceBinding,proto3" json:"require_device_binding,omitempty"`
 	TokenMaxAge          int32                  `protobuf:"varint,9,opt,name=token_max_age,json=tokenMaxAge,proto3" json:"token_max_age,omitempty"`
 	DefaultKeyProfile    string                 `protobuf:"bytes,10,opt,name=default_key_profile,json=defaultKeyProfile,proto3" json:"default_key_profile,omitempty"`
+	RejectClonedKeys     bool                   `protobuf:"varint,11,opt,name=reject_cloned_keys,json=rejectClonedKeys,proto3" json:"reject_cloned_keys,omitempty"`
+	RequireMdsVerified   bool                   `protobuf:"varint,12,opt,name=require_mds_verified,json=requireMdsVerified,proto3" json:"require_mds_verified,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1662,6 +1684,20 @@ func (x *DomainDetails) GetDefaultKeyProfile() string {
 		return x.DefaultKeyProfile
 	}
 	return ""
+}
+
+func (x *DomainDetails) GetRejectClonedKeys() bool {
+	if x != nil {
+		return x.RejectClonedKeys
+	}
+	return false
+}
+
+func (x *DomainDetails) GetRequireMdsVerified() bool {
+	if x != nil {
+		return x.RequireMdsVerified
+	}
+	return false
 }
 
 type CreateKeyProfileRequest struct {
@@ -2060,7 +2096,7 @@ const file_service_domain_admin_proto_rawDesc = "" +
 	"\x04from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\"@\n" +
 	"\x1bDomainAuditChallengeRequest\x12!\n" +
-	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\"\xc6\x02\n" +
+	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\"\xe0\x03\n" +
 	"\x1aUpdateDomainDetailsRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x1e\n" +
@@ -2071,7 +2107,12 @@ const file_service_domain_admin_proto_rawDesc = "" +
 	"\tsign_path\x18\x05 \x01(\tR\bsignPath\x124\n" +
 	"\x16require_device_binding\x18\x06 \x01(\bR\x14requireDeviceBinding\x12\"\n" +
 	"\rtoken_max_age\x18\a \x01(\x05R\vtokenMaxAge\x12.\n" +
-	"\x13default_key_profile\x18\b \x01(\tR\x11defaultKeyProfile\"\x8c\x03\n" +
+	"\x13default_key_profile\x18\b \x01(\tR\x11defaultKeyProfile\x121\n" +
+	"\x12reject_cloned_keys\x18\t \x01(\bH\x00R\x10rejectClonedKeys\x88\x01\x01\x125\n" +
+	"\x14require_mds_verified\x18\n" +
+	" \x01(\bH\x01R\x12requireMdsVerified\x88\x01\x01B\x15\n" +
+	"\x13_reject_cloned_keysB\x17\n" +
+	"\x15_require_mds_verified\"\xec\x03\n" +
 	"\rDomainDetails\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -2086,7 +2127,9 @@ const file_service_domain_admin_proto_rawDesc = "" +
 	"\x16require_device_binding\x18\b \x01(\bR\x14requireDeviceBinding\x12\"\n" +
 	"\rtoken_max_age\x18\t \x01(\x05R\vtokenMaxAge\x12.\n" +
 	"\x13default_key_profile\x18\n" +
-	" \x01(\tR\x11defaultKeyProfile\"p\n" +
+	" \x01(\tR\x11defaultKeyProfile\x12,\n" +
+	"\x12reject_cloned_keys\x18\v \x01(\bR\x10rejectClonedKeys\x120\n" +
+	"\x14require_mds_verified\x18\f \x01(\bR\x12requireMdsVerified\"p\n" +
 	"\x17CreateKeyProfileRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x1f\n" +
@@ -2263,6 +2306,7 @@ func file_service_domain_admin_proto_init() {
 		return
 	}
 	file_service_platform_admin_proto_init()
+	file_service_domain_admin_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -161,6 +161,12 @@ message UpdateDomainDetailsRequest {
   bool require_device_binding = 6;
   int32 token_max_age = 7;
   string default_key_profile = 8;
+  // Refuse signatures from authenticators flagged as possibly cloned.
+  // Unset keeps the current value.
+  optional bool reject_cloned_keys = 9;
+  // Only register authenticators that pass strict FIDO Metadata Service
+  // verification. Unset keeps the current value.
+  optional bool require_mds_verified = 10;
 }
 
 message DomainDetails {
@@ -174,6 +180,8 @@ message DomainDetails {
   bool require_device_binding = 8;
   int32 token_max_age = 9;
   string default_key_profile = 10;
+  bool reject_cloned_keys = 11;
+  bool require_mds_verified = 12;
 }
 
 message CreateKeyProfileRequest {

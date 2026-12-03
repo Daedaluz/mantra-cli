@@ -94,7 +94,10 @@ type ChallengeResponse struct {
 	ChallengeSecret string                 `protobuf:"bytes,3,opt,name=challenge_secret,json=challengeSecret,proto3" json:"challenge_secret,omitempty"`
 	ExpiresAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// If location is set, frontend should request location from user-agent and include it with the signature.
-	Location      *Location `protobuf:"bytes,5,opt,name=location,proto3" json:"location,omitempty"`
+	Location *Location `protobuf:"bytes,5,opt,name=location,proto3" json:"location,omitempty"`
+	// Static registration link for this challenge (registration challenges only).
+	// Uses the domain's configured registration_path. Safe to embed directly in emails.
+	StaticLink    string `protobuf:"bytes,6,opt,name=static_link,json=staticLink,proto3" json:"static_link,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -162,6 +165,13 @@ func (x *ChallengeResponse) GetLocation() *Location {
 		return x.Location
 	}
 	return nil
+}
+
+func (x *ChallengeResponse) GetStaticLink() string {
+	if x != nil {
+		return x.StaticLink
+	}
+	return ""
 }
 
 type Key struct {
@@ -670,14 +680,16 @@ var File_common_common_proto protoreflect.FileDescriptor
 
 const file_common_common_proto_rawDesc = "" +
 	"\n" +
-	"\x13common/common.proto\x12\x14se.mantra.api.common\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xff\x01\n" +
+	"\x13common/common.proto\x12\x14se.mantra.api.common\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xa0\x02\n" +
 	"\x11ChallengeResponse\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12%\n" +
 	"\x0echallenge_data\x18\x02 \x01(\tR\rchallengeData\x12)\n" +
 	"\x10challenge_secret\x18\x03 \x01(\tR\x0fchallengeSecret\x129\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12:\n" +
-	"\blocation\x18\x05 \x01(\v2\x1e.se.mantra.api.common.LocationR\blocation\"\x8d\x05\n" +
+	"\blocation\x18\x05 \x01(\v2\x1e.se.mantra.api.common.LocationR\blocation\x12\x1f\n" +
+	"\vstatic_link\x18\x06 \x01(\tR\n" +
+	"staticLink\"\x8d\x05\n" +
 	"\x03Key\x129\n" +
 	"\n" +
 	"created_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x127\n" +

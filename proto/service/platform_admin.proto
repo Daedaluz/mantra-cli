@@ -19,6 +19,12 @@ message CreateDomainRequest {
   bool require_device_binding = 7;
   int32 token_max_age = 8;
   string default_key_profile = 9;
+  // Refuse signatures from authenticators flagged as possibly cloned
+  // (signature counter did not increase). Defaults to true when unset.
+  optional bool reject_cloned_keys = 10;
+  // Only register authenticators that pass strict FIDO Metadata Service
+  // verification. Defaults to false when unset.
+  optional bool require_mds_verified = 11;
 }
 
 message CreateDomainResponse {
@@ -41,6 +47,8 @@ message Domain {
   bool require_device_binding = 8;
   int32 token_max_age = 9;
   string default_key_profile = 10;
+  bool reject_cloned_keys = 11;
+  bool require_mds_verified = 12;
 }
 
 message ListDomainsRequest {
@@ -66,6 +74,10 @@ message UpdateDomainRequest {
   bool require_device_binding = 7;
   int32 token_max_age = 8;
   string default_key_profile = 9;
+  // Unset keeps the current value.
+  optional bool reject_cloned_keys = 10;
+  // Unset keeps the current value.
+  optional bool require_mds_verified = 11;
 }
 
 message ListAdminClientsRequest {
@@ -125,6 +137,9 @@ message AuditEntry {
   common.Location           challenge_location  = 16;
   bool                      location_required   = 17;
   google.protobuf.DoubleValue distance_meters    = 18;
+  // The signing key was flagged as possibly cloned when this challenge was
+  // signed (only possible when the domain does not reject cloned keys).
+  bool                      clone_warning       = 19;
 }
 
 message AuditUserResponse {
